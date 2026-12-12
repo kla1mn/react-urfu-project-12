@@ -23,6 +23,8 @@ cd react-urfu-project-12
 
 ## Использование
 
+[Открыть Hexlet Chat на Render](https://react-urfu-project-12-iu3t.onrender.com/)
+
 <!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
 
 ---
