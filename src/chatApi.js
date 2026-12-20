@@ -1,8 +1,8 @@
-export async function chatRequest(resource, auth, { body, signal, method = body ? 'POST' : 'GET' } = {}) {
+export async function chatRequest(url, auth, { body, signal, method = body ? 'POST' : 'GET' } = {}) {
   const { token } = auth.getState()
   const headers = { Authorization: `Bearer ${token}` }
   if (body) headers['Content-Type'] = 'application/json'
-  const response = await fetch(`/api/v1/${resource}`, {
+  const response = await fetch(url, {
     method,
     headers,
     body: JSON.stringify(body),

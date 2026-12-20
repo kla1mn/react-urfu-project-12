@@ -4,6 +4,7 @@ import { hasLength, useForm } from '@mantine/form'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuthStore } from './stores.js'
+import { routes } from './routes.js'
 
 function getSignupRules(t) {
   const required = t('validation.required')
@@ -39,7 +40,7 @@ export default function AuthPage({ signup = false }) {
     request.current = controller
     setError('')
     try {
-      const response = await fetch(signup ? '/api/v1/signup' : '/api/v1/login', {
+      const response = await fetch(signup ? routes.signup() : routes.login(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: signup ? username.trim() : username, password }),

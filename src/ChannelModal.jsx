@@ -5,8 +5,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { cleanText } from './profanity.js'
 import { useAuthStore, useChatStore, useStores } from './stores.js'
+import { routes } from './routes.js'
 import { applyChannelChange, chatRequest } from './chatApi.js'
-
 import { showNotice } from './notifications.js'
 
 const methods = { add: 'POST', rename: 'PATCH', remove: 'DELETE' }
@@ -34,7 +34,7 @@ function ChannelForm({ modal, channel, channels, connected }) {
     },
   })
   const mutation = useMutation({
-    mutationFn: ({ name }) => chatRequest(channel ? `channels/${channel.id}` : 'channels', auth, {
+    mutationFn: ({ name }) => chatRequest(channel ? routes.channel(channel.id) : routes.channels(), auth, {
       method: methods[type],
       body: removing ? undefined : { name: cleanText(name.trim()) },
       signal: AbortSignal.timeout(15000),

@@ -3,13 +3,23 @@ import '@mantine/core/styles.css'
 import '@mantine/notifications/styles.css'
 import { Notifications } from '@mantine/notifications'
 import { useEffect } from 'react'
-import { Anchor, Container, MantineProvider, Stack, Title } from '@mantine/core'
+import { Anchor, Container, createTheme, MantineProvider, Stack, Text, Title } from '@mantine/core'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
 import { useAuthStore, useStores } from './stores.js'
 import Chat from './Chat.jsx'
 import AuthPage from './AuthPage.jsx'
 import { notifyOffline, clearOfflineNotice } from './notifications.js'
 import Header from './Header.jsx'
+
+const theme = createTheme({
+  components: {
+    Text: Text.extend({
+      styles: (_, { variant }) => variant === 'message'
+        ? { root: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }
+        : {},
+    }),
+  },
+})
 
 function ChatPage({ socket }) {
   const token = useAuthStore((state) => state.token)
@@ -60,7 +70,7 @@ export default function App({ socket }) {
   }, [socket, t, notices])
 
   return (
-    <MantineProvider>
+    <MantineProvider theme={theme}>
       <Notifications store={notices} />
       <BrowserRouter>
         <Header />

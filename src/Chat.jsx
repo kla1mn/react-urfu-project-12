@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
-  Box, Button, Container, Flex, Group, Paper, Stack, Text, Title,
+  Button, Container, Flex, Group, Paper, ScrollArea, Stack, Text, Title,
 } from '@mantine/core'
 import { useEffect } from 'react'
 import { useChatStore } from './stores.js'
@@ -42,7 +42,7 @@ export default function Chat({ socket }) {
 
   return (
     <Container component="main" size="lg" py="lg">
-      <Paper withBorder radius="md" shadow="xs" style={{ overflow: 'hidden' }}>
+      <Paper withBorder radius="md" shadow="xs">
         <Flex h="72dvh">
           <ChannelList channels={channels.data} currentId={currentId} connected={connected} />
           <Stack component="section" flex={1} miw={0} gap={0}>
@@ -51,15 +51,15 @@ export default function Chat({ socket }) {
                 <Group p="md" bg="gray.0" miw={0}>
                   <Title order={2} size="h4" lineClamp={1} title={currentChannel.name}>{t('channels.label', { name: currentChannel.name })}</Title>
                 </Group>
-                <Box flex={1} p="md" aria-label={t('messages.heading')} role="region"
-                  style={{ overflowY: 'auto', overflowWrap: 'anywhere' }}>
+                <ScrollArea flex={1} mih={0} p="md" scrollbars="y"
+                  aria-label={t('messages.heading')} role="region">
                   {messages.data.filter(({ channelId }) => channelId === currentId)
                     .map(({ id, username, body }) => (
-                      <Text key={id} mb="xs" style={{ whiteSpace: 'pre-wrap' }}>
+                      <Text key={id} mb="xs" variant="message">
                         <strong>{t('messages.author', { username })}</strong>{body}
                       </Text>
                     ))}
-                </Box>
+                </ScrollArea>
                 <MessageForm key={currentId} channelId={currentId} connected={connected} />
               </>
             ) : <Text p="md">{t('channels.empty')}</Text>}

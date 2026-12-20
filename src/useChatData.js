@@ -2,6 +2,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { cleanText } from './profanity.js'
 import { useAuthStore, useStores } from './stores.js'
+import { routes } from './routes.js'
 import { applyChannelChange, cacheMessage, chatRequest } from './chatApi.js'
 
 function cleanChannel(channel) {
@@ -17,7 +18,7 @@ function useChatResource(resource, username, cleanItem) {
   return useQuery({
     queryKey: [resource, username],
     queryFn: async ({ signal }) => {
-      const items = await chatRequest(resource, auth, { signal })
+      const items = await chatRequest(routes[resource](), auth, { signal })
       return items.map(cleanItem)
     },
   })

@@ -4,6 +4,7 @@ import { useForm } from '@mantine/form'
 import { useQueryClient } from '@tanstack/react-query'
 import { cleanText } from './profanity.js'
 import { useAuthStore, useStores } from './stores.js'
+import { routes } from './routes.js'
 import { cacheMessage, chatRequest } from './chatApi.js'
 
 export default function MessageForm({ channelId, connected }) {
@@ -18,7 +19,7 @@ export default function MessageForm({ channelId, connected }) {
     if (!body || !connected || form.submitting) return
     form.clearErrors()
     try {
-      const message = await chatRequest('messages', auth, {
+      const message = await chatRequest(routes.messages(), auth, {
         body: { body, channelId, username },
         signal: AbortSignal.timeout(15000),
       })
