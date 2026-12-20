@@ -3,12 +3,12 @@ import { Box, Button, Flex, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useQueryClient } from '@tanstack/react-query'
 import { cleanText } from './profanity.js'
-import { useAuthStore } from './authStore.js'
+import { useAuthStore, useStores } from './stores.js'
 import { cacheMessage, chatRequest } from './chatApi.js'
 
 export default function MessageForm({ channelId, connected }) {
   const { t } = useTranslation()
-  const token = useAuthStore((state) => state.token)
+  const { auth } = useStores()
   const username = useAuthStore((state) => state.username)
   const client = useQueryClient()
   const form = useForm({ mode: 'controlled', initialValues: { body: '' } })
@@ -18,7 +18,7 @@ export default function MessageForm({ channelId, connected }) {
     if (!body || !connected || form.submitting) return
     form.clearErrors()
     try {
-      const message = await chatRequest('messages', token, {
+      const message = await chatRequest('messages', auth, {
         body: { body, channelId, username },
         signal: AbortSignal.timeout(15000),
       })

@@ -3,7 +3,7 @@ import { Anchor, Button, Container, Paper, Stack, Text, TextInput, Title } from 
 import { hasLength, useForm } from '@mantine/form'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useAuthStore } from './authStore.js'
+import { useAuthStore } from './stores.js'
 
 function getSignupRules(t) {
   const required = t('validation.required')
@@ -75,10 +75,11 @@ export default function AuthPage({ signup = false }) {
           <Stack>
             <Title order={1}>{t(signup ? 'auth.signup' : 'auth.login')}</Title>
             <TextInput
-              label={t('auth.username')}
+              label={t(signup ? 'auth.username' : 'auth.nickname')}
               name="username"
               autoComplete="username"
               required={signup}
+              withAsterisk={false}
               readOnly={form.submitting}
               {...form.getInputProps('username')}
             />
@@ -88,6 +89,7 @@ export default function AuthPage({ signup = false }) {
               name="password"
               autoComplete={signup ? 'new-password' : 'current-password'}
               required={signup}
+              withAsterisk={false}
               readOnly={form.submitting}
               {...form.getInputProps('password')}
             />
@@ -98,6 +100,7 @@ export default function AuthPage({ signup = false }) {
                 name="confirmPassword"
                 autoComplete="new-password"
                 required
+                withAsterisk={false}
                 readOnly={form.submitting}
                 {...form.getInputProps('confirmPassword')}
               />

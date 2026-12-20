@@ -1,7 +1,7 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export const useAuthStore = create(
+export const createAuthStore = () => createStore(
   persist(
     (set) => ({
       token: null,

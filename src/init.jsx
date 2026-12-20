@@ -3,6 +3,10 @@ import { createInstance } from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import ru from './locales/ru.json'
 import { showNotice } from './notifications.js'
+import { createNotificationsStore } from '@mantine/notifications'
+import { createAuthStore } from './authStore.js'
+import { createChatStore } from './chatStore.js'
+import { StoresContext } from './stores.js'
 import App from './App.jsx'
 
 export default async function init(socket) {
@@ -13,11 +17,16 @@ export default async function init(socket) {
     resources: { ru: { translation: ru } },
     interpolation: { escapeValue: false },
   })
+  const stores = {
+    auth: createAuthStore(),
+    chat: createChatStore(),
+    notices: createNotificationsStore(),
+  }
   const queryClient = new QueryClient({
     queryCache: new QueryCache({
       onError: () => {
         if (navigator.onLine && socket.connected) {
-          showNotice(i18n.t, 'chat.loadFailed', 'red', { id: 'chat-load-error' })
+          showNotice(stores.notices, i18n.t, 'chat.loadFailed', 'red', { id: 'chat-load-error' })
         }
       },
     }),
@@ -25,7 +34,9 @@ export default async function init(socket) {
   return (
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={queryClient}>
-        <App socket={socket} />
+        <StoresContext.Provider value={stores}>
+          <App socket={socket} />
+        </StoresContext.Provider>
       </QueryClientProvider>
     </I18nextProvider>
   )

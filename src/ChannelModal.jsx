@@ -4,8 +4,7 @@ import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { cleanText } from './profanity.js'
-import { useAuthStore } from './authStore.js'
-import { useChatStore } from './chatStore.js'
+import { useAuthStore, useChatStore, useStores } from './stores.js'
 import { applyChannelChange, chatRequest } from './chatApi.js'
 
 import { showNotice } from './notifications.js'
@@ -21,7 +20,8 @@ function ChannelForm({ modal, channel, channels, connected }) {
   const removing = type === 'remove'
   const close = useChatStore((state) => state.closeModal)
   const selectChannel = useChatStore((state) => state.selectChannel)
-  const { token, username } = useAuthStore()
+  const { auth, chat, notices } = useStores()
+  const username = useAuthStore((state) => state.username)
   const client = useQueryClient()
   const form = useForm({
     initialValues: { name: channel?.name ?? '' },
@@ -34,18 +34,18 @@ function ChannelForm({ modal, channel, channels, connected }) {
     },
   })
   const mutation = useMutation({
-    mutationFn: ({ name }) => chatRequest(channel ? `channels/${channel.id}` : 'channels', token, {
+    mutationFn: ({ name }) => chatRequest(channel ? `channels/${channel.id}` : 'channels', auth, {
       method: methods[type],
       body: removing ? undefined : { name: cleanText(name.trim()) },
       signal: AbortSignal.timeout(15000),
     }),
     onSuccess: (result) => {
-      showNotice(t, `notifications.${type}`, 'green')
+      showNotice(notices, t, `notifications.${type}`, 'green')
       applyChannelChange(client, username, type, result)
       if (type === 'add') selectChannel(result.id)
       // Reconcile changes made by another user while this response was in transit.
       void client.invalidateQueries({ queryKey: ['channels', username] })
-      if (useChatStore.getState().activeModal === modal) close()
+      if (chat.getState().activeModal === modal) close()
     },
     onError: (error) => {
       if (error.status === 409) form.setFieldError('name', duplicateName)
@@ -76,7 +76,7 @@ function ChannelForm({ modal, channel, channels, connected }) {
             <Button type="button" variant="default" disabled={pending} onClick={close}>{t('common.cancel')}</Button>
             <Button type="submit" data-autofocus={removing || undefined} loading={pending}
               disabled={!connected || pending} color={removing ? 'red' : undefined}>
-              {t(removing ? 'channels.remove' : 'common.save')}
+              {t(removing ? 'channels.remove' : 'messages.send')}
             </Button>
           </Group>
         </Stack>

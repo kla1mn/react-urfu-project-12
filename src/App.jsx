@@ -5,7 +5,7 @@ import { Notifications } from '@mantine/notifications'
 import { useEffect } from 'react'
 import { Anchor, Container, MantineProvider, Stack, Title } from '@mantine/core'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router'
-import { useAuthStore } from './authStore.js'
+import { useAuthStore, useStores } from './stores.js'
 import Chat from './Chat.jsx'
 import AuthPage from './AuthPage.jsx'
 import { notifyOffline, clearOfflineNotice } from './notifications.js'
@@ -13,7 +13,7 @@ import Header from './Header.jsx'
 
 function ChatPage({ socket }) {
   const token = useAuthStore((state) => state.token)
-  return token ? <Chat token={token} socket={socket} /> : <Navigate to="/login" replace />
+  return token ? <Chat socket={socket} /> : <Navigate to="/login" replace />
 }
 
 function NotFoundPage() {
@@ -30,16 +30,17 @@ function NotFoundPage() {
 
 export default function App({ socket }) {
   const { t } = useTranslation()
+  const { notices } = useStores()
   useEffect(() => {
     let reported = false
     const offline = () => {
-      if (!reported) notifyOffline(t)
+      if (!reported) notifyOffline(notices, t)
       reported = true
     }
     const recover = () => {
       if (navigator.onLine && socket.connected) {
         reported = false
-        clearOfflineNotice()
+        clearOfflineNotice(notices)
       }
     }
     if (!navigator.onLine) offline()
@@ -54,13 +55,13 @@ export default function App({ socket }) {
       socket.off('disconnect', offline)
       socket.off('connect_error', offline)
       socket.off('connect', recover)
-      clearOfflineNotice()
+      clearOfflineNotice(notices)
     }
-  }, [socket, t])
+  }, [socket, t, notices])
 
   return (
     <MantineProvider>
-      <Notifications />
+      <Notifications store={notices} />
       <BrowserRouter>
         <Header />
         <Routes>

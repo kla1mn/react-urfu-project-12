@@ -3,15 +3,15 @@ import {
   Box, Button, Container, Flex, Group, Paper, Stack, Text, Title,
 } from '@mantine/core'
 import { useEffect } from 'react'
-import { useChatStore } from './chatStore.js'
+import { useChatStore } from './stores.js'
 import { useChatData } from './useChatData.js'
 import ChannelList from './ChannelList.jsx'
 import ChannelModal from './ChannelModal.jsx'
 import MessageForm from './MessageForm.jsx'
 
-export default function Chat({ token, socket }) {
+export default function Chat({ socket }) {
   const { t } = useTranslation()
-  const { channels, messages, connected } = useChatData(token, socket)
+  const { channels, messages, connected } = useChatData(socket)
   const selectedId = useChatStore((state) => state.currentChannelId)
   const selectChannel = useChatStore((state) => state.selectChannel)
   const currentChannel = channels.data?.find(({ id }) => id === selectedId)

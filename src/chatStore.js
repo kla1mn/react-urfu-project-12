@@ -1,6 +1,6 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand'
 
-export const useChatStore = create((set) => ({
+export const createChatStore = () => createStore((set) => ({
   currentChannelId: null,
   activeModal: null,
   openModal: (type, channelId = null) => set({ activeModal: { type, channelId } }),

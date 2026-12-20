@@ -1,6 +1,5 @@
-import { useAuthStore } from './authStore.js'
-
-export async function chatRequest(resource, token, { body, signal, method = body ? 'POST' : 'GET' } = {}) {
+export async function chatRequest(resource, auth, { body, signal, method = body ? 'POST' : 'GET' } = {}) {
+  const { token } = auth.getState()
   const headers = { Authorization: `Bearer ${token}` }
   if (body) headers['Content-Type'] = 'application/json'
   const response = await fetch(`/api/v1/${resource}`, {
@@ -9,8 +8,8 @@ export async function chatRequest(resource, token, { body, signal, method = body
     body: JSON.stringify(body),
     signal,
   })
-  if (response.status === 401 && useAuthStore.getState().token === token) {
-    useAuthStore.getState().clearSession()
+  if (response.status === 401 && auth.getState().token === token) {
+    auth.getState().clearSession()
   }
   if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status })
   return response.json()

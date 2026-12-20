@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next'
 import { Anchor, Button, Container, Group, Paper } from '@mantine/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
-import { useAuthStore } from './authStore.js'
-import { useChatStore } from './chatStore.js'
+import { useAuthStore, useStores } from './stores.js'
 
 export default function Header() {
   const { t } = useTranslation()
+  const { chat } = useStores()
   const token = useAuthStore((state) => state.token)
   const clearSession = useAuthStore((state) => state.clearSession)
   const client = useQueryClient()
@@ -15,7 +15,7 @@ export default function Header() {
   function logout() {
     clearSession()
     client.clear()
-    useChatStore.setState(useChatStore.getInitialState())
+    chat.setState(chat.getInitialState())
     navigate('/login', { replace: true })
   }
 

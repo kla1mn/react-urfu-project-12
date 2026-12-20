@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { cleanText } from './profanity.js'
-import { useAuthStore } from './authStore.js'
+import { useAuthStore, useStores } from './stores.js'
 import { applyChannelChange, cacheMessage, chatRequest } from './chatApi.js'
 
 function cleanChannel(channel) {
@@ -12,21 +12,22 @@ function cleanMessage(message) {
   return { ...message, body: cleanText(message.body) }
 }
 
-function useChatResource(resource, username, token, cleanItem) {
+function useChatResource(resource, username, cleanItem) {
+  const { auth } = useStores()
   return useQuery({
     queryKey: [resource, username],
     queryFn: async ({ signal }) => {
-      const items = await chatRequest(resource, token, { signal })
+      const items = await chatRequest(resource, auth, { signal })
       return items.map(cleanItem)
     },
   })
 }
 
-export function useChatData(token, socket) {
+export function useChatData(socket) {
   const username = useAuthStore((state) => state.username)
   const client = useQueryClient()
-  const channels = useChatResource('channels', username, token, cleanChannel)
-  const messages = useChatResource('messages', username, token, cleanMessage)
+  const channels = useChatResource('channels', username, cleanChannel)
+  const messages = useChatResource('messages', username, cleanMessage)
   const subscribe = useCallback((notify) => {
     socket.on('connect', notify)
     socket.on('disconnect', notify)
