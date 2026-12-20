@@ -21,8 +21,9 @@ export default function ChannelList({ channels, currentId, connected }) {
             <Flex key={id} align="center" gap={2}>
               <Button variant={id === currentId ? 'light' : 'subtle'} flex={1} miw={0}
                 color={id === currentId ? 'blue' : 'dark'} justify="start" px="xs"
+                leftSection={t('channels.prefix')} aria-label={t('channels.label', { name })}
                 title={t('channels.label', { name })} aria-pressed={id === currentId} onClick={() => selectChannel(id)}>
-                <Text component="span" truncate>{t('channels.label', { name })}</Text>
+                <Text component="span" truncate>{name}</Text>
               </Button>
               {removable && (
                 <Menu position="bottom-end">
