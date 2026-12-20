@@ -1,0 +1,87 @@
+diff --git a/node_modules/@hexlet/chat-server/src/routes/channels.js b/node_modules/@hexlet/chat-server/src/routes/channels.js
+index 5c39267..77f546a 100644
+--- a/node_modules/@hexlet/chat-server/src/routes/channels.js
++++ b/node_modules/@hexlet/chat-server/src/routes/channels.js
+@@ -8,6 +8,30 @@ const { Unauthorized } = HttpErrors;
+ const getNextId = () => uniqueId();
+ 
+ export default (app, state) => {
++  const validatedName = (value, reply, exceptId) => {
++    const name = typeof value === "string" ? value.trim() : "";
++    const length = Array.from(name).length;
++    if (length < 3 || length > 20) {
++      reply.code(400).send({ message: "Invalid channel name length" });
++      return null;
++    }
++    const duplicate = state.channels.some(
++      (channel) => channel.id !== exceptId && channel.name.toLowerCase() === name.toLowerCase(),
++    );
++    if (duplicate) {
++      reply.code(409).send({ message: "Channel name already exists" });
++      return null;
++    }
++    return name;
++  };
++
++  const editableChannel = (id, reply) => {
++    const channel = state.channels.find((item) => item.id === id);
++    if (!channel) reply.code(404).send({ message: "Channel not found" });
++    else if (!channel.removable) reply.code(403).send({ message: "Protected channel" });
++    return channel?.removable ? channel : null;
++  };
++
+   app.get(
+     "/api/v1/channels",
+     { name: "channels", preValidation: [app.authenticate] },
+@@ -24,9 +48,10 @@ export default (app, state) => {
+   );
+ 
+   app.post("/api/v1/channels", { preValidation: [app.authenticate] }, async (req, reply) => {
+-    const channel = req.body;
++    const name = validatedName(req.body?.name, reply);
++    if (name === null) return reply;
+     const channelWithId = {
+-      ...channel,
++      name,
+       removable: true,
+       id: getNextId(),
+     };
+@@ -41,12 +66,10 @@ export default (app, state) => {
+     { name: "channel", preValidation: [app.authenticate] },
+     async (req, reply) => {
+       const { channelId } = req.params;
+-      const { name } = req.body;
+-      const channel = state.channels.find((c) => c.id === channelId);
+-      if (!channel) {
+-        reply.code(404);
+-        return;
+-      }
++      const channel = editableChannel(channelId, reply);
++      if (!channel) return reply;
++      const name = validatedName(req.body?.name, reply, channelId);
++      if (name === null) return reply;
+       channel.name = name;
+ 
+       app.io.emit("renameChannel", channel);
+@@ -59,6 +82,7 @@ export default (app, state) => {
+     { preValidation: [app.authenticate] },
+     async (req, reply) => {
+       const { channelId } = req.params;
++      if (!editableChannel(channelId, reply)) return reply;
+       state.channels = state.channels.filter((c) => c.id !== channelId);
+       // @ts-ignore
+       state.messages = state.messages.filter((m) => m.channelId !== channelId);
+diff --git a/node_modules/@hexlet/chat-server/src/routes/messages.js b/node_modules/@hexlet/chat-server/src/routes/messages.js
+index 6442aca..7cd4de6 100644
+--- a/node_modules/@hexlet/chat-server/src/routes/messages.js
++++ b/node_modules/@hexlet/chat-server/src/routes/messages.js
+@@ -25,6 +25,9 @@ export default (app, state) => {
+ 
+   app.post("/api/v1/messages", { preValidation: [app.authenticate] }, async (req, reply) => {
+     const message = req.body;
++    if (!state.channels.some(({ id }) => id === message?.channelId)) {
++      return reply.code(404).send({ message: "Channel not found" });
++    }
+     const messageWithId = {
+       ...message,
+       removable: true,

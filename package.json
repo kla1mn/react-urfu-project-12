@@ -7,13 +7,26 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postinstall": "patch-package"
   },
   "dependencies": {
-    "@hexlet/chat-server": "^3.0.0",
+    "@hexlet/chat-server": "3.0.0",
+    "@mantine/core": "^9.9.1",
+    "@mantine/form": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
+    "@mantine/notifications": "^9.9.1",
+    "@sentry/react": "^11.28.0",
+    "@tanstack/react-query": "^5.108.7",
+    "i18next": "^27.2.12",
+    "leo-profanity": "^1.9.0",
+    "patch-package": "8.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "socket.io-client": "^4.8.4"
+    "react-i18next": "^18.0.3",
+    "react-router": "^8.5.4",
+    "socket.io-client": "^4.8.4",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
